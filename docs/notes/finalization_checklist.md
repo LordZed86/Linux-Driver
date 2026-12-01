@@ -122,7 +122,7 @@ Submit **exactly two files**: one ZIP (source + supporting files) and one PDF (t
 - [x] README: Status checklist, Testing table, status badge
 - [x] README: stage 4 screenshot in the Screenshots section
 - [x] Dev log entry for the test run
-- [ ] Bump `MODULE_VERSION` to `1.0` once tests pass
+- [x] Bump `MODULE_VERSION` to `1.0` once tests pass
 
 **Phase 3: report PDF (Nov 20–23)**: keep all midterm content, add final work, cover all nine sections
 

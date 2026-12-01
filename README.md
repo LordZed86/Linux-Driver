@@ -1,5 +1,6 @@
 # Linux Driver Development Exploration
 
+[![CI](https://github.com/LordZed86/Linux-Driver/actions/workflows/ci.yml/badge.svg)](https://github.com/LordZed86/Linux-Driver/actions/workflows/ci.yml)
 ![Language](https://img.shields.io/badge/language-C99-blue)
 ![Linux kernel module](https://img.shields.io/badge/Linux-kernel%20module-orange?logo=linux&logoColor=white)
 ![Platform](https://img.shields.io/badge/platform-Ubuntu%20x86--64-informational)
@@ -257,7 +258,9 @@ lldb ./test_driver
 
 ## Testing
 
-There is no automated test framework; testing is done by running the module and checking results manually. Results below are from the VM running Ubuntu 26.04.1 (kernel 7.0.0-38-generic). The first seven rows are stage 3 (midterm); the rest are stage 4, run with `scripts/collect_stage4.sh` on a 2-vCPU VM. Saved output is in `docs/evidence/stage4/`.
+Every push runs a GitHub Actions workflow ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) on an Ubuntu runner. It builds the module against the runner's kernel headers, builds the test program with `-Werror`, then loads the module and runs the `empty`, `rw`, `big`, `fault`, and `race` tests (mutex on). The `use_lock=0` race test, `strace`, and lldb runs are done by hand in the VM.
+
+Results below are from the VM running Ubuntu 26.04.1 (kernel 7.0.0-38-generic). The first seven rows are stage 3 (midterm); the rest are stage 4, run with `scripts/collect_stage4.sh` on a 2-vCPU VM. Saved output is in `docs/evidence/stage4/`.
 
 | Test                                          | Expected result                               | Result                                     |
 | --------------------------------------------- | --------------------------------------------- | ------------------------------------------ |

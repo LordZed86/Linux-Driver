@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build module and test program
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install kernel headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential "linux-headers-$(uname -r)"
+
+      - name: Build kernel module
+        run: make -C module
+
+      - name: Check module metadata
+        run: modinfo module/mychardev.ko
+
+      - name: Build test program (C99, warnings are errors)
+        run: gcc -std=c99 -Wall -Wextra -pedantic -Werror -o user/test_driver user/test_driver.c
+
+  test:
+    name: Load module and run tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install kernel headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential "linux-headers-$(uname -r)"
+
+      - name: Build
+        run: |
+          make -C module
+          gcc -std=c99 -Wall -Wextra -pedantic -o user/test_driver user/test_driver.c
+
+      - name: Load module
+        run: |
+          sudo insmod module/mychardev.ko
+          for i in $(seq 1 20); do [ -e /dev/mychardev ] && break; sleep 0.25; done
+          ls -l /dev/mychardev
+
+      # "empty" must run first, while the buffer is still empty after loading
+      - name: Test empty buffer reads as EOF
+        run: sudo ./user/test_driver empty
+
+      - name: Test write then read back
+        run: sudo ./user/test_driver rw "hello from CI"
+
+      - name: Test oversized write (ENOSPC)
+        run: sudo ./user/test_driver big
+
+      - name: Test bad user pointer (EFAULT)
+        run: sudo ./user/test_driver fault
+
+      - name: Test concurrent readers and writers (mutex on)
+        run: sudo ./user/test_driver race 50000
+
+      - name: Unload module
+        if: always()
+        run: |
+          lsmod | grep -q '^mychardev' && sudo rmmod mychardev || true
+          sudo dmesg | grep mychardev | tail -n 40 || true

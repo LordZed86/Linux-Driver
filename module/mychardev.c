@@ -45,7 +45,7 @@
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("Kellen Jones");
 MODULE_DESCRIPTION("Virtual character device driver for CS 370");
-MODULE_VERSION("0.4");
+MODULE_VERSION("1.0");
 
 static bool use_lock = true;
 module_param(use_lock, bool, 0444);
